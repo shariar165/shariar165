@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="28" viewBox="0 0 1200 28" role="img" aria-label="divider"><title>divider</title><style>
+.sans{font-family:'Segoe UI','Inter',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,'Noto Sans Bengali','Nirmala UI','Bangla Sangam MN',sans-serif} .mono{font-family:'JetBrains Mono','Cascadia Code','SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style><defs><linearGradient id="d" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7AE7FF" stop-opacity="0"/><stop offset=".5" stop-color="#7AE7FF"/><stop offset="1" stop-color="#7AE7FF" stop-opacity="0"/></linearGradient></defs>
+<line x1="0" y1="14" x2="1200" y2="14" stroke="#8fb3ff" stroke-opacity=".18"/>
+<rect y="12.5" width="220" height="3" rx="1.5" fill="url(#d)"><animateTransform attributeName="transform" type="translate" values="-220 0;1200 0" dur="4s" repeatCount="indefinite"/></rect>
+<circle cy="14" r="3" fill="#7AE7FF"><animateTransform attributeName="transform" type="translate" values="-110 0;1310 0" dur="4s" repeatCount="indefinite"/></circle></svg>
