@@ -74,6 +74,40 @@ def typed_line(x, y, text, size, color, slot, cycle, start_offset, char_w, caret
     return s
 
 
+
+# ---------------------------------------------------------------- hand-sketched name
+def sketch_name(x, y, text, size, frames=3, fps_cycle=0.42):
+    """Cream, hand-hatched letters with a rough outline that 'boils': a few jittered frames shown in turn (CSS only)."""
+    rng = random.Random(42)
+    defs, css, out = [], [], []
+    for f in range(frames):
+        lines = []
+        xx = 0.0
+        while xx < 96:
+            w = rng.choice([1.6, 2.2, 2.8, 3.4, 4.2])
+            op = rng.uniform(.7, 1)
+            wob = rng.uniform(-2.2, 2.2)
+            lines.append(f'<path d="M{xx:.1f} -4 L{xx + wob:.1f} 60 L{xx - wob * .6:.1f} 124" stroke="#f3ead2" stroke-width="{w}" stroke-opacity="{op:.2f}" fill="none"/>')
+            xx += rng.uniform(3.2, 6.0)
+        defs.append(f'<pattern id="hat{f}" width="96" height="120" patternUnits="userSpaceOnUse" patternTransform="translate({f * 31} {f * 17})">'
+                    f'<rect width="96" height="120" fill="#6e6b5d"/>{"".join(lines)}</pattern>'
+                    + "".join(f'<filter id="r{k}{f}" x="-4%" y="-30%" width="108%" height="160%">'
+                              f'<feTurbulence type="fractalNoise" baseFrequency="{fq}" numOctaves="2" seed="{f * 7 + 3 + k}"/>'
+                              f'<feColorMatrix type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 0 1" result="n"/>'
+                              f'<feDisplacementMap in="SourceGraphic" in2="n" scale="{sc}" xChannelSelector="R" yChannelSelector="G"/></filter>'
+                              for k, fq, sc in ((0, .11, 5), (1, .09, 3.2), (2, .07, 1.8))))
+        txt = lambda extra: (f'<text x="{x}" y="{y}" class="sans" font-size="{size}" font-weight="900" '
+                             f'letter-spacing="1" stroke-linejoin="round" {extra}>{escape(text)}</text>')
+        out.append(f'<g class="fr fr{f}" style="animation-delay:-{f * fps_cycle / frames:.2f}s">'
+                   + f'<g filter="url(#r0{f})">' + txt('fill="none" stroke="#8d9a92" stroke-width="10" stroke-opacity=".65"') + '</g>'
+                   + f'<g filter="url(#r1{f})">' + txt('fill="none" stroke="#0d1411" stroke-width="7"') + '</g>'
+                   + f'<g filter="url(#r2{f})">' + txt(f'fill="url(#hat{f})" stroke="#1d2622" stroke-width="1.4"') + '</g>'
+                   + '</g>')
+    span = 100 / frames
+    css.append(f"@keyframes boil{{0%,{span - .01:.2f}%{{opacity:1}}{span:.2f}%,100%{{opacity:0}}}}"
+               f".fr{{opacity:0;animation:boil {fps_cycle}s linear infinite}}.fr0{{opacity:1}}")
+    return "".join(defs), "".join(out), "".join(css)
+
 # ---------------------------------------------------------------- hero
 def hero():
     W, H = 1200, 480
@@ -151,10 +185,12 @@ def hero():
 {t(985, 246, "12 min 41 s to target", 11, MUTED, "mono", 400)}''')
     # text block
     x0 = 268
+    sk_defs, sk_body, sk_css = sketch_name(x0 - 2, 198, "Shariar Ahmed", 84)
+    b.append(f'<defs>{sk_defs}</defs>')
     b.append(f'''<g>
 <circle cx="{x0 + 6}" cy="104" r="5" fill="{MINT}" class="blink"/>
 {t(x0 + 20, 109, "MISSION CONTROL ONLINE  ·  DHAKA, BANGLADESH  ·  UTC+06", 13, MUTED, "mono", 600, extra='letter-spacing="1.5"')}
-<text x="{x0 - 4}" y="196" class="sans" font-size="84" font-weight="800" fill="url(#name)" letter-spacing="-1.5">Shariar Ahmed</text>
+{sk_body}
 {t(x0, 254, ">", 22, MINT, "mono", 700)}''')
     for i, ln in enumerate(lines):
         b.append(typed_line(x0 + 24, 254, ln, 22, "#d7e4ff", slot, cycle, i * slot, 13.3, uid=f"h{i}"))
@@ -176,7 +212,7 @@ def hero():
 <rect class="scan" width="{W}" height="80" fill="url(#scanG)"/>
 </g>
 <rect x=".75" y=".75" width="{W - 1.5}" height="{H - 1.5}" rx="26" fill="none" stroke="#8fb3ff" stroke-opacity=".22" stroke-width="1.5"/>''')
-    return svg(W, H, "".join(b), "Shariar Ahmed — Software Engineering student at DIU building verifiable AI, Bangla-first apps and space simulations", css)
+    return svg(W, H, "".join(b), "Shariar Ahmed — Software Engineering student at DIU building verifiable AI, Bangla-first apps and space simulations", css + sk_css)
 
 
 # ---------------------------------------------------------------- about: phosphor terminal
